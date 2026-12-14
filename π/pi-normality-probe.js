@@ -306,4 +306,5 @@ function main() {
   console.log("\nInterpretation: these are finite-sample diagnostics, not a normality proof.");
 }
 
-main();
+if (require.main === module) main();
+module.exports = { binarySplit, integerSqrt, piDecimalDigits };
