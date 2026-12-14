@@ -145,7 +145,7 @@ $10^k(1-10^{-k})^{\lfloor n/k\rfloor}$（只看不重叠块）。
 $$
 J\equiv 4\,10^f(-1)^{(M-1)/2}
 \sum_{l=0}^{(M-1)/2}\frac{(-49)^l 7^u}{M-2l}
-\ 7^A10^f\!\sum_{\substack{j\le M\\j\ {\rm odd}}}
++7^A10^f\!\sum_{\substack{j\le M\\j\ {\rm odd}}}
 \frac{8(-1)^{(j-1)/2}}{j3^j}\pmod{7^A}.
 $$
 
