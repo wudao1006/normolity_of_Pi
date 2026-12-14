@@ -58,5 +58,9 @@ function audit(digits, width) {
   return { width, distinct, incomplete: true };
 }
 
-const digits = checkedPrefix(120000);
-for (let width = 1; width <= 4; width++) console.log(audit(digits, width));
+if (require.main === module) {
+  const digits = checkedPrefix(120000);
+  for (let width = 1; width <= 4; width++) console.log(audit(digits, width));
+}
+
+module.exports = { checkedPrefix };
