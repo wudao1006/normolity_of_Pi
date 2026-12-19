@@ -94,7 +94,7 @@ python3 π/pi-circle-correlation.py
 
 [反正切展开的非零项下界](π/pi-atan-support.md)给出一项待复核的推导。对 π/4 的贪心展开，前 $N$ 个权重里非零项数除以 $\log N$ 趋于无穷。证明用经典子空间定理和稀疏无穷乘积，仍允许非零比例趋于零。权重和普通小数位不同。`python3 -B π/pi-atan-support.py` 核对有限恒等式。
 
-[截断误差的下界](π/pi-shadow-rate.md)表明，直接从上述截断读 π 的下六位会无穷多次读错。若每次改读 $\lceil\log_{10}(12n)\rceil$ 位，出错位置的下密度超过 40%。固定六位的出错比例仍未知。`python3 -B π/pi-shadow-rate.py` 核对前一万个起始分子与有限估计。
+[截断误差的下界](π/pi-shadow-rate.md)和[按 89 的次数分层](π/pi-shadow-three.md)表明，直接从上述截断读 π 的下三位会无穷多次读错。若每次改读 $\lceil\log_{10}(12n)\rceil$ 位，出错位置的下密度超过 40%。固定三位的出错比例仍未知。`python3 -B π/pi-shadow-rate.py` 和 `python3 -B π/pi-shadow-three.py` 核对有限计算。
 
 [非零项集中时的下界](π/pi-atan-scales.md)把两项推导连起来。按第 1 项、第 2 至 3 项、第 4 至 7 项等分段，各段非零项数即使先开平方，平均值仍趋于无穷。由此得到截断读数与真实移位的累计圆周距离除以 $(\log N)^2$ 趋于无穷。平均误差仍可能趋零。
 
