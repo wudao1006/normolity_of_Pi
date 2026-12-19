@@ -25,12 +25,14 @@ $$
    即得 $\mathcal L\gg(\log X)^2$。
 2. 用 [Yu 预印本定理 1.1](https://arxiv.org/abs/2612.11441) 则
    $\mathcal L/(\log X)^2\to\infty$。
-3. **待复核的加强。** 若[双向换基推导](pi-greedy-interpolation.md)的有限组排斥
+3. 用 [Darling 定量预印本](pi-frequent-words.md)的命题 3 和式 (8)，
+   $\mathcal L\gg(\log X)^{9/4}/(\log\log X)^{3/4}$。这一条也允许 $B=o(N)$。
+4. **待复核的加强。** 若[双向换基推导](pi-greedy-interpolation.md)的有限组排斥
    (5) 成立，固定 $0<\alpha<1$，在 $B\le N^\alpha$ 时有
-   $\mathcal L\gg_\alpha(\log N)^{5/2}/\log\log N$。前两条不依赖这一步。
+   $\mathcal L\gg_\alpha(\log N)^{5/2}/\log\log N$。前三条不依赖这一步。
 
 尤其取 $h=1,\ S=10^{m-1}$，记 $D_m=D_m(\pi,N)$ 为进位篇的量。
-下文证明上面三条中 $\mathcal L$ 都可换成
+下文证明上面四条中 $\mathcal L$ 都可换成
 
 $$
 \boxed{\quad N(\log10-D_m).\quad}
@@ -100,6 +102,20 @@ $1+2\eta$。两两配对取 $R=\eta\sqrt X$，每对损失至少 $c'\log X$，
 $c'$ 与固定的 $\eta$ 无关（起效点可依赖 $\eta$）。先令 $X\to\infty$，
 再令 $\eta\downarrow0$，即第二条。
 
+**定量预印本界。** 按[高频词第 2、3 节](pi-frequent-words.md)取底 10、
+$R_0=\lceil B\sqrt X\rceil$，用 $H=2^a$ 表示该文的尺度参数（区别于本篇乘数 $h$），
+$\delta=1/H$。只用好尺度 $P=2^j$ 中 $r=P/H\ge R_0$ 的小段，每段长 $8r$。
+因 $\log(N/R_0)\sim(\log X)/2$，可取至少 $\gg F(X)$ 个不交小段，
+其中 $F(X)=(\log X)^{5/4}/(\log\log X)^{3/4}$。
+
+若有一段全部首选正确，对段起点 $v$ 用 (3)，其中 $T=8r$。得到
+$q=10^u c$，$c=h(10^p-1)\le10^B\le10^r$，且
+$10^P\le q<10^{2P+2B}\le10^{3P}$。故 $c\le q^{1/H}$，
+$\|q\pi\|<10^{-6r}\le q^{-2/H}$，与好尺度矛盾。每段都有错误。
+同一尺度内小段相邻，段数 $H/8$ 为偶数，可按读取顺序两两配对。
+每对在 (2) 中可取 $R=\sqrt X$，故总损失至少为 $F(X)\log X$ 的一个正常数倍。
+这是由原文的标记界作出的项目推论，不用下段的换基假设。
+
 **待复核加强。** 取 $\alpha<\gamma<1$，从 $a_0=\lceil N^\gamma\rceil$ 起，
 $J=\lfloor c_\alpha\sqrt{\log N}/\log\log N\rfloor$，
 $T=\lceil12a/J\rceil$，下一段从 $a+T$ 开始。完整段数 $\gg_\alpha J\log N$。
@@ -112,7 +128,7 @@ $R_0$ 为该篇的权重比。若 (5) 成立，选择数少于该篇的维数参
 $m_0=O(J^2\log J)$，每次删去 $O(J\log(3R_0))$ 段。因
 $m_0\log(3R_0)=O(J^2(\log J)^2)$，取足够小的 $c_\alpha$，
 全对段少于总数四分之一。故仍有正比例的不交段对满足 (2)，
-可取 $R=N^{\gamma-\alpha}/J$。每对损失 $\gg_\alpha\log N$，即第三条。
+可取 $R=N^{\gamma-\alpha}/J$。每对损失 $\gg_\alpha\log N$，即第四条。
 
 ## 4. 从预测回到进位后的条件熵
 
