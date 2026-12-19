@@ -8,9 +8,9 @@
 
 **长串已有更强结论。** [曲线周期子空间定理与 π](π/pi-curve-periods.md)：依据 OpenAI 的算术张量几何项目和 Denktaş、Darling 的后续工作，任意固定 $C>0$，只要 $k$ 充分大，从前 $\lfloor Ck\rfloor+1$ 个起点读出的 $k$ 位串**全部不同**。因此不同词数除以 $k$ 趋于无穷。并不知道这里的“充分大”从哪里开始，更不能把词数直接提高到 $10^k$。文中区分了在先成果、项目推论和未重放的 Lean 证明。
 
-**能否估计长串多早会重复？** [平面计数](π/pi-repeat-planes.md)把剩下的估计归到一套固定三维矩阵；[算术张量样本](π/pi-repeat-sample.md)则直接用两个起点的距离检测倾斜。两条路线都给出条件换算，尚未证明增长率。运行 `python3 π/pi-repeat-planes.py` 核对 π 的短重复和两个人工长重复样本。
+**长串多早会重复？** [平面计数](π/pi-repeat-planes.md)把估计归到一套固定三维矩阵；[算术张量样本](π/pi-repeat-sample.md)则直接用两个起点的距离检测倾斜。运行 `python3 π/pi-repeat-planes.py` 核对 π 的短重复和两个人工长重复样本。
 
-**圆周积分和算术张量。** [三维样本第 6 节](π/pi-repeat-sample.md)用绕原点一圈的积分构造所需的比较矩阵。[切比雪夫尖峰](π/pi-slab-peak.md)与[平移薄层](π/pi-slab-interpolation.md)改进了上游证明中的整数插值步骤。运行 `python3 π/pi-slab-peak.py` 核对一维实例。若能证明[固定系统的条件 H](π/pi-repeat-budget.md)，就能在对数密度为 1 的字长上把首次重复下界提高到 $k\sqrt{\log\log k}$ 的常数倍。**该条件未证。**
+**首次重复速率（待复核）。** [三维样本第 6 节](π/pi-repeat-sample.md)用绕原点一圈的积分构造比较矩阵。结合[切比雪夫尖峰](π/pi-slab-peak.md)、[固定间隔下的辅助张量](π/pi-repeat-pace.md)和[参数换算](π/pi-repeat-budget.md)，本项目的纸笔推导给出：在对数密度为 1 的字长上，π 的首次重复起点至少为 $k\sqrt{\log\log k}$ 的一个正常数倍。不是对每个长度的保证，也没有可代入十位的常数。未在 Lean 中重放。`node π/pi-repeat-source-audit.js` 核对上游源码版本，`python3 π/pi-slab-peak.py` 核对一维实例。另见[平移薄层](π/pi-slab-interpolation.md)的插值改进。
 
 **能保证出现多少次？** [π 的高频词](π/pi-frequent-words.md)：用 Darling 另一篇定量预印本推出，在 π 的前 $N$ 位中，出现次数排第 11 的十位串，次数至少是 $(\log N)^{5/4}/(\log\log N)^{3/4}$ 的一个正常数倍（$N$ 充分大）。排名可变，不能指定十位串。换成二进制，`01` 和 `10` 则各有同量级的下界。另见[小状态机预测的改进](π/pi-prediction.md)。
 

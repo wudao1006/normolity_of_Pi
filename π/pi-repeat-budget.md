@@ -1,8 +1,9 @@
-# 早期重复的定量化：只剩一个不含数字位置的固定系统
+# 早期重复的定量化：从固定系统到 π 的重复下界
 
 本文把[三维样本](pi-repeat-sample.md)中所有随 $J$ 变化的权重和倾斜率从最后一个
-待估计的命题中去掉。目标是在绝大多数长度 $k$ 上，把 π 的首次重复下界推进到
-$k\sqrt{\log\log k}$ 的常数倍。**这是条件推论，还不是 π 的已证速率。**
+辅助张量命题中去掉。目标是在对数密度为 1 的长度 $k$ 上，把 π 的首次重复下界推进到
+$k\sqrt{\log\log k}$ 的常数倍。[固定间隔篇](pi-repeat-pace.md)给出了条件 H 的
+纸笔论证。**整条推导待独立复核，未在 Lean 中重放，不是上游已声明的定量定理。**
 下文给出精确条件，避免将上游 Lean 的“最终成立”直接读成定量上界。
 
 ## 1. 一个固定对象
@@ -16,9 +17,10 @@ R=\begin{pmatrix}1&0&\pi\\0&1&-\pi\\0&0&\pi\end{pmatrix}.
 $$
 
 取 $K=\mathbb Q(\mathrm i)$，标准定向，标记无穷处和 2、5 上方全部地方。
-因为比较矩阵的投影可取恒等，且实处和有限处有理换基都是整数幺模矩阵，
-在 [`Swap.projected`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Swap/Jump.lean#L163)
-中所有清分母因子都可取 1。于是
+用样本篇的具体直和与恒等投影，在
+[`Swap.via_integral`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Swap/Jump.lean#L128)
+取 $P=I,\ B=r_\infty^t,\ Z_v=(r_v^t)^{-1}$。复无穷处和有限处的有理换基
+都是整数幺模矩阵，清分母因子可取 1，整数盒的放大因子取 3。于是
 [`Descent.chart`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Descent/Engine.lean#L324)
 只有如下数据，记为 $\mathcal H$：
 
@@ -37,7 +39,7 @@ $$
 `Runs` 指存在该源码定义的辅助张量和一组可连续执行 $L^8$ 步的多项式变换，
 本文不更改其定义。
 
-**条件 H（尚待证明）。** 存在固定 $d\ge3$，对充分大的 $L$，可选一个整数
+**条件 H。** 存在固定 $d\ge3$，对充分大的 $L$，可选一个整数
 $T$，满足 $m^3\le\log T\le m^d$，使对**任意**一列正整数
 
 $$
@@ -101,7 +103,8 @@ c_*=\min(1,Ac_m/6),\qquad
 B_*=\max\{B_m,B_m A/a,3/c_*,C_m A/(c_* a)\}.
 $$
 
-由尖峰篇式 (1)、(3)，$\log B_*,\log(1/c_*)=O(m^2)$。
+由尖峰篇式 (1)、(3)，$\log B_*,\log(1/c_*)=O(m^2+m\log(2J))$。
+已按第 3.1 节取 $L\gg J^2$，故该上界为 $O(m^2)$。
 这里 $C_m$ 没有变成高阶导数的输出损失，因为插值输入的高度预算为 $c_*G/C_m$，
 再乘 $C_m$ 只得 $c_* G$。亦可用[平移薄层篇](pi-slab-interpolation.md)进一步改善；
 本文不依赖那个加强。
@@ -131,7 +134,8 @@ $$
 
 ## 4. 条件 H 的数字后果
 
-若 H 成立，取 $L\asymp J^2$，则 $m=2^L$，$\log T\le m^d$。由上述矛盾，
+采用 H，取 $L=\lceil C_0 J^2\rceil$，其中固定 $C_0$ 足够大，使
+$L\ge3d_0$ 并超过各项固定下界。则 $m=2^L$，$\log T\le m^d$。由上述矛盾，
 同一档中不能有 $m$ 个满足间隔条件的样本。代入样本篇第 5 节，对某个固定 $C_1>0$ 有
 
 $$
@@ -169,5 +173,5 @@ $L^{20}/T\le\min(\lambda^3-\lambda^4,m^{20}-m^{10})$ 及固定的 $L$ 下界。
   $T\ge2\lambda^{-20}(V\,2^{1000L^{20}})^{c_0}$ 足够。这一项符合预算，
   单靠增大 $Q$ 却无法保证。
 
-仍须对 `Seed`、`Bridge`、`Swap` 到 `Loop` 中所有随 $L$ 变化的要求同时核算，
-尤其是有限代表的高度乘以时钟次数后的成本。上面两个例子不能代替这一步。
+完整的逐项核算见[固定间隔篇](pi-repeat-pace.md)，其中第 4 节特别检查有限代表的
+对数高度乘以时钟次数后的成本。所取 $T=2^{2m^3}$ 不依赖数字位置。
