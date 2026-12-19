@@ -2,7 +2,7 @@
 """Small exact checks of greedy bases and parameter margins, not a proof of interpolation."""
 
 from fractions import Fraction
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 from math import factorial
 
 
@@ -55,10 +55,37 @@ def check_parameters(j):
     expanded = 3*t**2 - 13*t**3 + 12*t**4 + 7*t**5 - t**6
     if gap != expanded or gap <= 2 * t**2:
         raise ArithmeticError(("determinant gap", j))
+    matched_gap = 4*t**2 - 14*t**3 + 10*t**4 + 8*t**5
+    for delta in (0, t**2, Fraction(1, 2), 1 - t**2 / 2, 1):
+        for u in (0, theta / 2, theta):
+            lower = -1 + (1 - delta) * a + delta * u
+            upper = -(1 + delta + 8 * t) * (a - u)
+            expected = matched_gap + (1 + 8 * t) * (theta - u)
+            if lower - upper != expected or lower < -1 or matched_gap <= 3 * t**2:
+                raise ArithmeticError(("uniform marking", j, delta, u))
     # log(x) >= (x-1)/x. This avoids raising rationals to enormous powers.
     for ratio in (b / a0, c * theta / b, 1 / (c * b), 1 / (c * a0)):
         if 1000 * j**2 * (ratio - 1) <= 100 * ratio:
             raise ArithmeticError(("volume growth", j, ratio))
+
+
+def check_matching():
+    # Two coordinates and two rows, including matchings that swap the columns.
+    vectors = list(product(range(3), repeat=2))
+    chains = [(x, y, z) for x, y, z in product(vectors, repeat=3)
+              if all(a <= b <= c for a, b, c in zip(x, y, z, strict=True))]
+    checked = 0
+    for pair in product(chains, repeat=2):
+        beta, labels, matched = zip(*pair, strict=True)
+        for columns in permutations(matched):
+            for i in range(2):
+                base = sum(row[i] for row in beta)
+                d = sum(col[i] for col in columns) - base
+                e = sum(row[i] for row in labels) - base
+                if not d >= e >= 0:
+                    raise ArithmeticError(("label matching", pair, columns))
+            checked += 1
+    print(f"Checked {checked} matched two-coordinate supports.")
 
 
 def check_separation():
@@ -71,9 +98,10 @@ def check_separation():
                 raise ArithmeticError(("separation", m, k))
     for j in range(32, 2049):
         check_parameters(j)
-    print("Checked separation through m=50; exact gap and volume ratios for 32<=J<=2048.")
+    print("Checked separation through m=50; gap, profile cancellation and volumes for 32<=J<=2048.")
 
 
 if __name__ == "__main__":
+    check_matching()
     check_separation()
     check_bases()

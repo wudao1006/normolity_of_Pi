@@ -29,7 +29,9 @@ $$
    $\mathcal L\gg(\log X)^{9/4}/(\log\log X)^{3/4}$。这一条也允许 $B=o(N)$。
 4. **待复核的加强。** 若[双向换基推导](pi-greedy-interpolation.md)的有限组排斥
    (5) 成立，固定 $0<\alpha<1$，在 $B\le N^\alpha$ 时有
-   $\mathcal L\gg_\alpha(\log N)^{5/2}/\log\log N$。前三条不依赖这一步。
+   $\mathcal L\gg_\alpha(\log N)^{5/2}/\log\log N$。采用其[任意余因子版本](pi-uniform-marking.md)
+   后，直接在第三条的证明中替换好段数，得到 $B=o(N)$ 下
+   $\mathcal L\gg(\log X)^{5/2}/\log\log X$。前三条不依赖这一步。
 
 尤其取 $h=1,\ S=10^{m-1}$，记 $D_m=D_m(\pi,N)$ 为进位篇的量。
 下文证明上面四条中 $\mathcal L$ 都可换成
