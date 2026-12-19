@@ -2,7 +2,7 @@
 """Check circle crossings exactly and audit small target-family graphs."""
 
 from fractions import Fraction
-from itertools import product
+from itertools import combinations, combinations_with_replacement, product
 from math import ceil, prod
 
 
@@ -116,7 +116,31 @@ def decimal_bound():
     lower = Fraction(100*n + 11*(slope*10*n - penalty) - 10, 110 + 110*slope)
     if ceil(lower) != 958441559:
         raise ArithmeticError(lower)
-    print(f"decimal target-size lower bound: {ceil(lower):,}")
+    print(f"adjacent-pair lower bound: {ceil(lower):,}")
+
+
+def rectangle_bound():
+    penalty = [max(4+d, 3*d) for d in range(11)]
+    for x in range(6):
+        for y in range(x, 11-x):
+            extra = x*max(0, y-6)
+            if 2*x*y - 4*extra < 3*(x+y) - penalty[y-x]:
+                raise ArithmeticError(("row estimate", x, y))
+            for i, j in product(range(x+1), range(y+1)):
+                if i*y+j*x-i*j > 6*(i+j) + extra:
+                    raise ArithmeticError(("edge charge", x, y, i, j))
+
+    maximum = 0
+    for count, rows in enumerate(combinations_with_replacement(range(11), 10), 1):
+        cost = sum(penalty[b-a] for a, b in combinations(rows, 2))
+        maximum = max(maximum, cost - 3*sum((a-4)**2 for a in rows))
+    if (count, maximum) != (184756, 272):
+        raise ArithmeticError(("row profiles", count, maximum))
+    offset = 2*maximum*10**7 + 6*16*10**8
+    lower = Fraction(96*10**10 - offset, 24+96*10)
+    if ceil(lower) != 960325204:
+        raise ArithmeticError(lower)
+    print(f"{count:,} row profiles; max {maximum}; rectangle lower bound: {ceil(lower):,}")
 
 
 def return_word(v, u, bit, edges):
@@ -166,4 +190,5 @@ if __name__ == "__main__":
     for width in range(1, 5):
         audit(width)
     decimal_bound()
+    rectangle_bound()
     circle_counts()
