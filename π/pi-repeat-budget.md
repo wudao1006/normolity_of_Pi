@@ -105,8 +105,19 @@ $$
 
 由尖峰篇式 (1)、(3)，$\log B_*,\log(1/c_*)=O(m^2+m\log(2J))$。
 已按第 3.1 节取 $L\gg J^2$，故该上界为 $O(m^2)$。
-这里 $C_m$ 没有变成高阶导数的输出损失，因为插值输入的高度预算为 $c_*G/C_m$，
-再乘 $C_m$ 只得 $c_* G$。亦可用[平移薄层篇](pi-slab-interpolation.md)进一步改善；
+注意插值盒长不是 `Pace` 的 $D_i$。令 $s_i=-\log|\mathrm{slope}_i|$，
+则 $aw_i\le s_i\le Aw_i$，实际盒长 $\widetilde D_i=AG/s_i$。
+在局部引理输入 $w_i\ge B_*,\ G\ge B_*w_i,\ w_j\ge B_*w_i$（$i<j$）下，
+
+$$
+\widetilde D_i\ge G/w_i\ge B_m,\qquad
+\frac{\widetilde D_i}{\widetilde D_j}\ge\frac{aB_*}{A}\ge B_m,\qquad
+\widetilde D_i\le\frac{AG}{aB_*}\le\frac{c_*G}{C_m}.
+$$
+
+因此插值输入的高度预算乘 $C_m$ 只得 $c_* G$，不会增大输出损失。
+$3/c_*$ 是三维 `Local.detect` 另需的支撑数条件。
+亦可用[平移薄层篇](pi-slab-interpolation.md)进一步改善；
 本文不依赖那个加强。
 
 ### 3.3 样本与辅助变换不能共存

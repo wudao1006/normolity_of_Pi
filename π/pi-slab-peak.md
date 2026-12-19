@@ -113,11 +113,12 @@ $\log(512\mathrm e)+\log(1/p)+\log(1+l)\le8(1+l)$。
 
 沿用 [`SlabExact.combine`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Jets/SlabExact.lean#L310)
 及 [`detector`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Jets/SlabExact.lean#L426)
-的归纳，仅替换 `peak`。该组合引理用低一维的精确函数和一维尖峰先获得近似分离，
+的归纳，替换 `peak`，并将点数门槛显式化。该组合引理用低一维的精确函数和一维尖峰先获得近似分离，
 再借助整数线性方程及平移得到精确的零。这里将组合引理作为外部输入。
 
 初值 $c_0=C_0=B_0=1$。第 $d$ 维调用低一维、比例 $\rho/8$ 的结果，
-记其常数为 $\beta,C',B'$。在 (2) 中取 $\alpha=\beta/2,\ \delta=\rho/8$，故
+记其常数为 $\beta,C',B'$。归纳保留 $0<\beta\le1$，
+在 (2) 中取 $\alpha=\beta/2,\ \delta=\rho/8$，故
 
 $$
 p=\beta\rho/16,\qquad \varepsilon=p/12,\qquad
@@ -136,7 +137,8 @@ $$
 逐项说明：低一维的长度为 $4D_2,\ldots,4D_d$，可用 $B'$。
 一维尖峰在 $4D_1$ 上使用，故 $64/p$ 足够。若 $x\ge(4d/\varepsilon)^2$，
 则 $d\log(4x+1)\le d\log(5x)<4d\sqrt x\le\varepsilon x$，
-满足 `combine` 所需的点数界。最后 $4D_2\le\varepsilon D_1/C'$，故低一维
+满足 `combine` 所需的严格点数界。最后 $d\ge2$ 时 $4D_2\le\varepsilon D_1/C'$
+（$d=1$ 时无此条件），故低一维
 的高度预算可取 $\exp(\varepsilon D_1)$。一维和低一维的次数预算都恰好为
 $(\rho/8)\cdot4D_i=\rho D_i/2$，余下一半交给精确化。
 
