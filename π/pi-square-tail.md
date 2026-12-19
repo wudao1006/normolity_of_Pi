@@ -145,3 +145,27 @@ python3 -B π/pi-square-tail.py
 核对 (3) 在 $t^0$ 至 $t^{192}$ 的 193 个系数，尤其检查了 $q=t^2$ 的换算。
 又在七种进制中用分数精确核对 392 个有限求和例子，包含前缀修正与平方数边界。
 程序不检验假设 G，(3) 在全部次数上的保证来自第 3 节恒等式。
+
+## 5. Lean 验证的具体范围
+
+[独立编译的 Lean 文件](pi-square-tail.lean)已经在 Lean 4.36.0、mathlib 提交
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 上通过。采用与 [Six-Seven 原定义](https://github.com/Sio-MLST/Six-Seven/blob/be174b3a86bd6c12a62593e1573d31f9846ae7cc/SixSeven/Defs.lean) 相同的 `digit` 和 `SparseTail`。没有导入含有未完成证明的 `Ladder.lean`。
+
+| 已检查的步骤 | 文件中的名称 |
+|---|---|
+| 从自然数下取整取模出发，对真实数字求和 | `digit_hasSum` |
+| 在所有正整数中取出正平方数，核对求和下标 | `square_hasSum` |
+| 任意有限处错误只贡献有理修正，推出 $\pi=A+B T_b$ | `forced_line` |
+| 用三个经典公式做多项式消元，排除上式，包括 $B=0$ | `eliminate`、`no_affine_theta`、`no_line` |
+| 在任意下标之后都找得到至少一个错误 | `infinitely_many_errors` |
+| 提取十进制和十六进制的条件结论 | `squares_dec_of_independence`、`squares_hex_of_independence` |
+
+**外部前提仍有两组。** 对实数 $U,V$，文件要求 `AlgebraicIndependent ℚ ![Real.pi,U,V]` 和 `ClassicalIdentities b U V`。后一项要求存在实数 $X,Y$ 同时满足第 3 节的 $T_b^4=X+Y$、$U=X^2+XY+Y^2$ 和 $2V=(Y-X)(X+2Y)(2X+Y)$。文件中 $T_b$ 从平方级数定义。把 $U,V$ 取为实际的 Eisenstein 级数并证明这两组前提需要第 2、3 节的外部结果。这些前提在定理参数中明确给出，未将它们注册成公理。
+
+在已经配置好上述 mathlib 版本的项目根目录，可单独重放。将 `PI_REPO` 设为本仓库的绝对路径。
+
+```bash
+lake env lean "$PI_REPO/π/pi-square-tail.lean"
+```
+
+本次复核使用相同版本的 `lean -j2`，从 mathlib 的官方编译缓存加载依赖。三个 `#print axioms` 检查均只列出 `propext`、`Classical.choice`、`Quot.sound`。它们检查的是**由前提推出结论**的证明。
