@@ -164,7 +164,51 @@ $O(\log T)$ 个尺度。每档从小到大贪心取 $j$，每取一次删掉从�
 $\lceil\log_2(2(J+1)T)\rceil$ 个连续指数。因 $P/2\le w\le(J+1)P$，
 下一次选到的 $w$ 至少放大 $T$ 倍，所以每档不到 $m$ 次。合并第 2 节即得。
 
-**不能由接口直接推出速率。** `Comparison` 只要求可逆；若要用
-[`KeyFromArm`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Armory/Key.lean#L19)
-的证明路线，还须实现指定的比较矩阵，并追踪原证明中 $L,T$ 随 $J$ 的变化。
-即便知道固定参数下样本最终消失，也不等于知道这些参数的增长率。
+**不能由接口直接推出速率。** 即便知道固定参数下样本最终消失，
+也不等于知道这些参数的增长率。下节补足比较矩阵的几何来源。
+
+## 6. 一圈如何精确给出这个比较矩阵
+
+只说“π 是周期”还不能指定比较矩阵。这里从上游 `LoopFrames` 的定义直接构造。
+使用同一个 $k=K=\mathbb Q(\mathrm i)$，取穿孔直线 $\mathbb G_m$ 的恒等覆盖，
+坐标环 $k[z,z^{-1}]$，起点和终点同为 1。参见
+[`Cover.unit`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/Curves/Cover/Defs.lean#L192)。
+单字母表、只保留长度 0 和 1。取微分基
+
+$$
+\omega=\frac{1}{2\mathrm i}\frac{dz}{z}.
+$$
+
+因为 $z^m dz$ 在 $m\ne-1$ 时是恰当微分，$dz/z$ 的留数不为零，故这确实是
+一维 de Rham 上同调的基。缩放发生在 $k$ 上的微分一侧，不用改变整数环路基。
+对每个嵌入都可选正向生成环和从基点到各点的参考路径，到基点自身取常值路径。
+见 [`poleLine_normal` 与 `poleDlog_basis`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/Curves/Integrals/Line.lean#L143)
+及 [`PathBasis`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/Curves/Paths/PathBasis.lean#L123)。
+
+令 $\gamma$ 为正向一圈，$Z$ 表示一次词，截断后 $Z^2=0$。由
+[`betti_gen`、`betti_trans`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/Curves/Paths/PathBasis.lean#L281)，
+绕 $l\in\mathbb Z$ 圈的 Betti 坐标是 $(1+Z)^l=1+lZ$。在 `RootI` 选出的定向嵌入，
+$\int_\gamma\omega=\pi$，故正则积分坐标是 $1+l\pi Z$。对共轭嵌入用同向环会得到
+$-\pi$，但该嵌入不是这里的定向代表。所有从 1 回到 1 的路径类均由绕数刻画，因而
+
+$$
+\begin{pmatrix}1&0\\0&\pi\end{pmatrix}
+\binom{1}{l}=\binom{1}{l\pi}
+$$
+
+精确确定比较矩阵，见
+[`compGL_of_spec`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/Curves/Integrals/Comparison.lean#L221)。
+这里空词与一次词的坐标基对应常值环和“生成环减常值环”，不是直接拿两条环作坐标列。
+
+由 [`LoopFrames.arm` 与 `primitive`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Armory/Path.lean#L113)
+取得这个二维原始对象，与一维平凡对象直和，按
+[`Assembled.one`、`sum` 与 `family_key`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Armory/Assembly.lean#L393)
+即得第 3 节的 $\mathrm{diag}(1,1,\pi)$。所用上游证明入口为
+[曲线基础](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/Proofs/CurvePeriodFoundations.lean#L79)、
+[`ArcLeGate` 与 `GateKeyFromArm`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/Proofs/PolynomialApproximation.lean#L138)
+及 [`KeyFromArm.mono`](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Projective/Proof.lean#L97)。
+
+这样可以在纸笔层面直接使用定性 `Key`：每档样本的 $w$ 有界，而 $w\ge P/2$，
+故每档只有有限多个坏尺度。结合第 2 节，再得固定 $J$ 时 $B(J)<\infty$。
+它没有加强已知的定性结论；好处在于追踪参数时只需看这个固定三维系统。
+另见[整数值尖峰与多维薄层](pi-slab-peak.md)，改进其中一个插值步骤的分离门槛。
