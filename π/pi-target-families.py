@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check circle crossings exactly and audit small target-family graphs."""
 
+from fractions import Fraction
 from itertools import product
-from math import prod
+from math import ceil, prod
 
 
 def positive(a, b):
@@ -30,7 +31,7 @@ def circle_counts():
     print(f"{19**5:,} difference vectors; {total:,} words; {zeros:,} zero; {hits:,} crossings")
 
 
-def first_fork(k, removed):
+def graph(k, removed):
     """Use transitive closure on tiny binary graphs, including parallel loops."""
     size = 2**(k-1)
     reach = [{v} for v in range(size)]
@@ -41,11 +42,81 @@ def first_fork(k, removed):
         for row in reach:
             if u in row:
                 row.update(reach[u])
+    return edges, reach
+
+
+def first_fork(edges, reach):
+    size = len(reach)
     for v in range(size):
         internal = [(u, bit) for start, u, bit in edges if start == v and v in reach[u]]
         if len(internal) == 2:
             return v, internal, edges
     return None
+
+
+def circular_windows(width, k):
+    for x in range(2**width):
+        bits = f"{x:0{width}b}" * 2
+        yield tuple(int(bits[i:i+k], 2) for i in range(width))
+
+
+def check_adjacent(removed, edges, reach, rings):
+    """Binary k=4: enumerate the four- and five-step closed walks independently."""
+    size = len(reach)
+    matches = [[] for _ in range(size//2)]
+    short = long = 0
+    for v, u, _ in edges:
+        if v not in reach[u]:
+            continue
+        period = sum(v in reach[z] for z in reach[v])
+        if 4 % period == 0:
+            short += 1
+        elif period == 5:
+            long += 1
+        else:
+            continue
+        matches[v % (size//2)].append((v, u))
+    forced = set()
+    for rows in matches:
+        # Along a strict forward edge, the set of reachable vertices shrinks.
+        rows.sort(key=lambda pair: -len(reach[pair[0]]))
+        for i, (v, _) in enumerate(rows):
+            for _, u in rows[:i]:
+                forced.add(2*v + u % 2)
+    if any(not (removed >> edge & 1) for edge in forced):
+        raise ArithmeticError(("cross edge", removed, forced))
+    pairs = sum(a % size == b//2 for a in forced for b in forced)
+    if pairs < max(0, short + long - size):
+        raise ArithmeticError(("degree count", removed, pairs))
+    for width, walks in rings.items():
+        untouched = adjacent = deleted = 0
+        for walk in walks:
+            d = sum(removed >> edge & 1 for edge in walk)
+            untouched += d == 0
+            deleted += d
+            if width == 5:
+                p = sum(a in forced and b in forced for a, b in zip(walk, walk[1:]+walk[:1]))
+                adjacent += p
+                if d and d <= p and len(set(walk)) > 1:
+                    raise ArithmeticError(("nonconstant exception", removed, walk))
+        if deleted != width * 2**(width-4) * removed.bit_count():
+            raise ArithmeticError(("incidences", removed, width))
+        if width == 4 and untouched != short:
+            raise ArithmeticError(("short cycles", removed))
+        if width == 5 and (adjacent != 5*pairs or deleted < 32+adjacent-long-2):
+            raise ArithmeticError(("adjacent bound", removed))
+
+
+def decimal_bound():
+    n = 10**9
+    # P >= slope * M - penalty, keeping all positive threshold pairs r+s <= 4.
+    levels = [(r, s) for r in range(1, 4) for s in range(1, 5-r)]
+    slope = len(levels)
+    penalty = sum(r+s for r, s in levels) * (n//10)
+    lower = Fraction(100*n + 11*(slope*10*n - penalty) - 10, 110 + 110*slope)
+    if ceil(lower) != 958441559:
+        raise ArithmeticError(lower)
+    print(f"decimal target-size lower bound: {ceil(lower):,}")
 
 
 def return_word(v, u, bit, edges):
@@ -65,11 +136,15 @@ def audit(k):
     size = 2**(k-1)
     best = 2*size
     passed = 0
+    rings = {w: list(circular_windows(w, k)) for w in (4, 5)} if k == 4 else {}
     for removed in range(1 << (2*size)):
-        fork = first_fork(k, removed)
+        edges, reach = graph(k, removed)
+        fork = first_fork(edges, reach)
         if fork is None:
             passed += 1
             best = min(best, removed.bit_count())
+            if rings:
+                check_adjacent(removed, edges, reach, rings)
             continue
         v, internal, edges = fork
         a, b = (return_word(v, u, bit, edges) for u, bit in internal)
@@ -90,4 +165,5 @@ def audit(k):
 if __name__ == "__main__":
     for width in range(1, 5):
         audit(width)
+    decimal_bound()
     circle_counts()
