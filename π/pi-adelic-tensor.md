@@ -2,6 +2,8 @@
 
 这是对主文第 86、106 节的补充。以下差分、范数估计和反例是本项目的推导，不是 OpenAI 对 π 的结论。
 
+另见[曲线周期子空间定理与 π](pi-curve-periods.md)：保留两个十进制幂和一个整数三个坐标，可以同时消去两幂的高度代价，得到长串首次重复的超线性下界。
+
 ## 1. 比较的对象
 
 依据 [Adelic comparison for tensors and Hodge filtrations，定理 A.1](https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex#L386-L415)，把有理系数嵌入全虚数域，例如 $\mathbb Q(i)$。固定各张量腿在平面的位置和 $\lambda>0$。对同一非零张量 $T$，全局量为 $H(T)$，每处有局部泛函 $P_v$ 的概率分布。记 $F_v$ 为无穷处的欧氏范数、有限处的最大范数，$n_v$ 为归一化局部次数。则
