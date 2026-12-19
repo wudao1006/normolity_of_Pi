@@ -3,6 +3,7 @@
 
 from collections import Counter
 from fractions import Fraction
+from itertools import product
 from math import gcd
 from pathlib import Path
 from runpy import run_path
@@ -78,7 +79,38 @@ def thresholds():
                 check(q+gcd(q, grid) < grid, ("strict gap", q, grid))
 
 
+def triple(a, q, grid, x, y, z):
+    """Integrate the three-coordinate law by inclusion-exclusion on a box."""
+    if a > 0:
+        y = grid-1-y
+    weights = q, 2*abs(a), q
+    start = q*(x+z) + weights[1]*y
+    num = 0
+    for corner in product((0, 1), repeat=3):
+        offset = start + sum(c*w for c, w in zip(corner, weights, strict=True))
+        for level in range(start//grid, (start+sum(weights))//grid+1):
+            num += (-1)**sum(corner) * max(0, level*grid-offset)**2
+    return Fraction(num, 4*abs(a)*q*q*grid**2)
+
+
+def check_triples():
+    for grid in (5, 10):
+        uniform = Fraction(1, grid**3)
+        values = [triple(7, 25, grid, *xyz) for xyz in product(range(grid), repeat=3)]
+        check(min(values) > 0 and sum(values) == 1, ("mass", grid))
+        check((set(values) == {uniform}) == (grid == 5), ("uniform", grid))
+        for first in range(0, len(values), grid):
+            check(sum(values[first:first+grid]) == grid*uniform, "pair marginal")
+    for g, a, _, q in rotations(8):
+        check(a % 2 == 1 and 4*abs(a)*q*q % 1000 != 0, ("valuation", g))
+    grid = 10**10
+    ratio = triple(a, q, grid, 0, 0, 0)*grid**3
+    check(Fraction(6454, 10**9) < 1-ratio < Fraction(6455, 10**9), "zero triple")
+    print(f"step=16: all-zero triple probability / uniform = {ratio}")
+
+
 if __name__ == "__main__":
     law_example()
     overlap_example()
     thresholds()
+    check_triples()
