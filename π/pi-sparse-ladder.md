@@ -11,7 +11,7 @@ $$
 这给出长度与起点同阶的周期块，尽管单个连续 7 段的长度仍是次线性的。
 
 这里用 Yin-Kai Yu 已形式化的 π 的变周期界，无需任何关于数字分布的猜想。
-本文是纸笔证明，未将新推导编译成 Lean。证明不依赖本项目的定量周期增长估计，也未扫描 π。
+第 2 节的结论对应 [Lean 源码](pi-log-gaps.lean)，不依赖本项目的定量周期增长估计，也未扫描 π。
 第 3 节允许插入、删除和替换。第 5 节给出立方和 $\lfloor m^{3/2}\rfloor$ 两项的
 精确重复尺度，这两项仍未排除。
 
@@ -58,7 +58,34 @@ $$
  > b^{n-(2+\varepsilon)(n+t)}.
 $$
 
-比较指数即得 (1)。这两种引法使用同一算术输入。本文未重编外部证明。
+比较指数即得 (1)。这两种引法使用同一算术输入。
+
+### Lean 复现
+
+使用 Lean 4.36.0 和 Yu 仓库锁定的 Mathlib。设 `PROJECT`、`SIX` 分别为本项目和
+Six-Seven 的绝对路径，Six-Seven 固定在 `be174b3a86bd6c12a62593e1573d31f9846ae7cc`。
+在上述 Yu 版本的仓库根目录运行：
+
+```bash
+lake exe cache get
+lake build DigitSemantics
+out=$(mktemp -d)
+mkdir -p "$out/SixSeven"
+lake env lean -R "$SIX" -o "$out/SixSeven/Defs.olean" "$SIX/SixSeven/Defs.lean"
+LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}" lake env lean "$PROJECT/π/pi-log-gaps.lean"
+```
+
+只导入 `SixSeven.Defs` 和 `DigitSemantics`，不导入带有待证命题的 `SixSeven.Ladder`。
+`log_gaps` 对任意 $b\ge2$ 成立，其中 $b\ge8$ 才能同时使用数字 6 和 7。
+`log_gaps_dec` 和 `log_gaps_hex` 分别对应原题。第 3 节的编辑推广不在此验证范围内。
+本地从源码编译了 Yu 的 884 个相关模块和 `SixSeven.Defs`，再用 Lean 4.36.0
+检查本文件对应的证明，退出码为 0。三条 `#print axioms` 的实际输出为：
+
+```text
+'SixSeven.log_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixSeven.log_gaps_dec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixSeven.log_gaps_hex' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
 
 ## 2. 原命题的短证
 
